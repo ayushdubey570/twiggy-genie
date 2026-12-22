@@ -9,3 +9,6 @@ apps/web/out/
 .DS_Store
 evals/out/
 .vercel
+
+# local check screenshots
+docs/screens/

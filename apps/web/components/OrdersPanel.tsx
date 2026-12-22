@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { apiUrl, ApiClient, Order } from "../lib/api";
 
 const STEPS = ["ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+const TERMINAL = ["DELIVERED", "CANCELLED"];
 const LABEL: Record<string, string> = {
   ACCEPTED: "Accepted",
   PREPARING: "Preparing",
@@ -24,41 +25,59 @@ export default function OrdersPanel({
   notify: (msg: string) => void;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
   const liveIds = useRef<Set<string>>(new Set());
+  const ordersRef = useRef(orders);
+  ordersRef.current = orders;
+
+  // Only active order ids are dependencies: a status change (ACCEPTED -> PREPARING)
+  // must not re-run this effect, or the cleanup would close the open SSE stream.
+  const activeIds = orders
+    .filter((o) => !TERMINAL.includes(o.status))
+    .map((o) => o.id)
+    .join(",");
 
   // Live status: subscribe to each active order's SSE stream (bonus G3).
   useEffect(() => {
     if (typeof window === "undefined" || !api.token) return;
-    const sources: EventSource[] = [];
-    for (const o of orders) {
-      if (["DELIVERED", "CANCELLED"].includes(o.status)) continue;
-      const key = `${o.id}:${o.status}`;
-      if (liveIds.current.has(key)) continue;
-      liveIds.current.add(key);
-      const es = new EventSource(apiUrl(`/api/v1/orders/${o.id}/events?token=${encodeURIComponent(api.token)}`));
-      es.addEventListener("status", (ev: any) => {
+    const sources: { id: string; es: EventSource }[] = [];
+    const retries: ReturnType<typeof setTimeout>[] = [];
+    for (const id of activeIds ? activeIds.split(",") : []) {
+      if (liveIds.current.has(id)) continue;
+      liveIds.current.add(id);
+      const es = new EventSource(apiUrl(`/api/v1/orders/${id}/events?token=${encodeURIComponent(api.token)}`));
+      const apply = (ev: MessageEvent) => {
         try {
           onUpdate(JSON.parse(ev.data));
         } catch {
           /* ignore */
         }
-      });
-      es.addEventListener("done", (ev: any) => {
-        try {
-          onUpdate(JSON.parse(ev.data));
-        } catch {
-          /* ignore */
-        }
+      };
+      es.addEventListener("status", apply);
+      es.addEventListener("done", (ev) => {
+        apply(ev as MessageEvent);
         es.close();
+        liveIds.current.delete(id);
       });
       es.onerror = () => {
         es.close();
-        liveIds.current.delete(key);
+        liveIds.current.delete(id);
+        const cur = ordersRef.current.find((o) => o.id === id);
+        // Retry once the network is back, unless the order already finished.
+        if (cur && !TERMINAL.includes(cur.status)) {
+          retries.push(setTimeout(() => setTick((t) => t + 1), 3000));
+        }
       };
-      sources.push(es);
+      sources.push({ id, es });
     }
-    return () => sources.forEach((s) => s.close());
-  }, [orders, api, onUpdate]);
+    return () => {
+      retries.forEach(clearTimeout);
+      sources.forEach(({ id, es }) => {
+        es.close();
+        liveIds.current.delete(id);
+      });
+    };
+  }, [activeIds, tick, api, onUpdate]);
 
   async function cancel(o: Order) {
     setBusy(o.id);

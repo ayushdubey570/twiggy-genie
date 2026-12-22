@@ -315,6 +315,7 @@ a {
   border-radius: 9px;
   font-weight: 600;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .tabs button.active {
@@ -404,8 +405,9 @@ a {
 
 @media (max-width: 960px) {
   .chat {
-    height: auto;
-    min-height: 520px;
+    height: 72vh;
+    height: 72dvh;
+    min-height: 440px;
   }
 }
 
@@ -679,6 +681,10 @@ a {
   background: #fffdfb;
 }
 
+.cart-item > div:first-child {
+  min-width: 0;
+}
+
 .cart-item .name {
   font-weight: 600;
   font-size: 13.5px;
@@ -693,6 +699,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .stepper button {
@@ -835,6 +842,7 @@ a {
   border-radius: 999px;
   background: #f4efe9;
   color: #5d4c3f;
+  white-space: nowrap;
 }
 
 .status-tag.ACCEPTED {
@@ -894,4 +902,69 @@ a {
   text-align: center;
   font-size: 12px;
   color: var(--muted);
+}
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 640px) {
+  /* One-row chips that scroll sideways, so the chat keeps its height. */
+  .suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    scrollbar-width: none;
+  }
+
+  .suggestions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .suggestion {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* Composer: the text box takes a full row, buttons sit below it. */
+  .composer {
+    flex-wrap: wrap;
+  }
+
+  .composer textarea {
+    order: -1;
+    flex: 1 0 100%;
+  }
+
+  .composer .btn-primary {
+    margin-left: auto;
+  }
+
+  /* 16px stops iOS Safari from zooming in when a field gets focus. */
+  .field input,
+  .field select,
+  .composer textarea {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .shell {
+    padding: 12px 12px 32px;
+  }
+
+  .hero {
+    padding: 24px 20px;
+  }
+
+  .hero h2 {
+    font-size: 26px;
+  }
+
+  .tabs button {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  .chip {
+    padding: 7px 12px;
+  }
 }

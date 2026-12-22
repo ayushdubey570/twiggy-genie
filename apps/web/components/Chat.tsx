@@ -222,7 +222,7 @@ export default function Chat({
               send(input);
             }
           }}
-          placeholder="Tell Genie what you want to eat…"
+          placeholder="Tell Genie what to eat…"
           rows={1}
           aria-label="Message Genie"
         />
