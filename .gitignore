@@ -1,0 +1,10 @@
+node_modules/
+var/
+apps/web/.next/
+apps/web/out/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+evals/out/

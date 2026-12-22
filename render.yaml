@@ -1,0 +1,19 @@
+# Render Blueprint: deploys the Twiggy Commerce API + Twiggy MCP server as one free web service.
+# Usage: Render Dashboard -> New -> Blueprint -> pick this repo. No environment variables are required.
+services:
+  - type: web
+    name: twiggy-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev --workspace apps/api --include-workspace-root
+    startCommand: node apps/api/src/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # One simulated minute = this many real seconds. Keep 1 for demos/tests.
+      - key: SIM_SECONDS_PER_MINUTE
+        value: "1"
+      # Optional persistence: attach a Render Disk at /var/data (paid) or point DB_PATH at any
+      # writable volume, then set DB_PATH=/var/data/twiggy.db. Without it, SQLite lives on the
+      # service's ephemeral disk: users/carts/orders reset on restart, the catalogue re-seeds on boot.

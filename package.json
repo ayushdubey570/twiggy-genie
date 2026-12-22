@@ -1,0 +1,20 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twiggy Genie: order food from any AI assistant over MCP, or from Genie, Twiggy's own web agent.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace apps/api run dev",
+    "dev:web": "npm --workspace apps/web run dev",
+    "start": "npm --workspace apps/api start",
+    "build": "npm --workspace apps/web run build",
+    "eval": "node evals/eval.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
