@@ -20,7 +20,12 @@ function normalizeDiet(diet) {
 /** Normalises the profile payload accepted by /api/v1/token and /auth/signup. */
 export function normalizeProfile(profile = {}) {
   const p = profile && typeof profile === 'object' ? profile : {};
-  const diet = normalizeDiet(p.diet ?? p.food_pref ?? p.preference) ?? 'any';
+  let diet = normalizeDiet(p.diet ?? p.food_pref ?? p.preference) ?? 'any';
+  if (diet === 'any') {
+    if (p.jain === true || p.is_jain === true) diet = 'jain';
+    else if (p.veg === true || p.is_veg === true || p.vegetarian === true) diet = 'veg';
+    else if (p.veg === false && (p.diet === undefined || p.diet === '')) diet = 'nonveg';
+  }
   const allergens = Array.isArray(p.allergens)
     ? p.allergens.map(normalizeAllergen).filter(Boolean)
     : typeof p.allergens === 'string' && p.allergens.trim()

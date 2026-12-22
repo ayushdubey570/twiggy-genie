@@ -86,8 +86,7 @@ app.post(
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const profile = body.profile && typeof body.profile === 'object' ? { ...body, ...body.profile } : body;
     if (profile.profile) delete profile.profile;
-    const out = createAnonymousUser(profile);
-    res.status(201).json(out);
+    res.json(createAnonymousUser(profile));
   })
 );
 
