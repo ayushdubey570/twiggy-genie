@@ -1,0 +1,10 @@
+# The Vercel project only builds the Next.js web app. The API runs on Render.
+apps/api
+data
+evals
+docs
+render.yaml
+README.md
+*.log
+var
+.vercel

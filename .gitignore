@@ -8,3 +8,4 @@ apps/web/out/
 *.log
 .DS_Store
 evals/out/
+.vercel
